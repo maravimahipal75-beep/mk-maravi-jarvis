@@ -1066,9 +1066,106 @@ window.addEventListener("beforeinstallprompt",function(e){e.preventDefault();win
     padding:6px 14px;font-size:14.5px;font-weight:700;color:var(--muted)}
   .mkfoot{text-align:center;color:var(--dim);font-size:14.5px;font-weight:600;padding:18px 10px 6px;line-height:1.5}
   .mkfoot b{color:var(--muted)}
+
+  /* ---------- PIN LOCK (sirf owner ke liye) ---------- */
+  body.jarvis-locked{overflow:hidden}
+  /* Locked hai to peeche ka Jarvis dikhega bhi nahi aur keyboard/tap se
+     uske buttons (install samet) chal bhi nahi sakenge. */
+  body.jarvis-locked .wrap,body.jarvis-locked .installbar,body.jarvis-locked .sheet,
+  body.jarvis-locked #bg,body.jarvis-locked .grid-bg{visibility:hidden!important}
+  .pinlock{position:fixed;inset:0;z-index:9999;display:grid;place-items:center;overflow-y:auto;
+    padding:22px 16px calc(22px + max(env(safe-area-inset-bottom,0px),var(--bottom-padding,0px)));
+    background:
+      radial-gradient(820px 520px at 50% -8%,rgba(34,211,238,.24),transparent 65%),
+      radial-gradient(560px 420px at 88% 108%,rgba(236,72,153,.16),transparent 65%),
+      linear-gradient(rgba(56,189,248,.05) 1px,transparent 1px),
+      linear-gradient(90deg,rgba(56,189,248,.05) 1px,transparent 1px),
+      #020617;
+    background-size:auto,auto,44px 44px,44px 44px,auto}
+  .pinlock[hidden]{display:none!important}
+  .pincard{width:min(380px,100%);text-align:center;border:1px solid var(--line);border-radius:26px;
+    background:rgba(8,25,47,.86);backdrop-filter:blur(12px);padding:28px 24px 24px;
+    box-shadow:0 0 0 1px rgba(255,255,255,.02) inset,0 24px 60px rgba(0,0,0,.6),0 0 38px rgba(34,211,238,.22)}
+  .pinlock.shake .pincard{animation:pinShake .42s ease-in-out}
+  @keyframes pinShake{0%,100%{transform:translateX(0)}20%{transform:translateX(-11px)}
+    40%{transform:translateX(10px)}60%{transform:translateX(-7px)}80%{transform:translateX(6px)}}
+  .pinicon{width:78px;height:78px;margin:0 auto 12px;border-radius:50%;display:grid;place-items:center;
+    border:2px solid var(--accent);color:#fff;background:radial-gradient(circle at 50% 35%,rgba(34,211,238,.5),#082f49 75%);
+    box-shadow:0 0 28px var(--glow),inset 0 0 18px rgba(255,255,255,.16)}
+  .pinicon svg{width:36px;height:36px;fill:#fff;filter:drop-shadow(0 0 7px var(--glow))}
+  .pincard h1{margin:0;font-family:Orbitron,sans-serif;font-weight:900;letter-spacing:.24em;
+    font-size:27px;color:#fff}
+  .pincard h1 span{color:var(--accent)}
+  .pinsub{margin:7px 0 0;color:var(--muted);font-size:16.5px;font-weight:600;line-height:1.4}
+  .pindots{display:flex;gap:15px;justify-content:center;margin:22px 0 6px;min-height:20px}
+  .pindots i{width:17px;height:17px;border-radius:50%;border:2px solid var(--accent);
+    background:transparent;transition:background .14s,box-shadow .14s,transform .14s}
+  .pindots i.on{background:var(--accent);box-shadow:0 0 14px var(--glow);transform:scale(1.12)}
+  .pinlock.bad .pindots i{border-color:#f87171}
+  .pinlock.bad .pindots i.on{background:#f87171;box-shadow:0 0 14px rgba(248,113,113,.6)}
+  .pinmsg{min-height:26px;margin:5px 0 12px;font-size:15.5px;font-weight:700;color:var(--dim)}
+  .pinmsg.err{color:#fca5a5}
+  .pinmsg.ok{color:#6ee7b7}
+  .pinkeys{display:grid;grid-template-columns:repeat(3,1fr);gap:11px;max-width:292px;margin:0 auto}
+  .pinkey{min-height:64px;border-radius:18px;border:1px solid var(--line);cursor:pointer;
+    background:rgba(8,47,73,.72);color:#fff;font-family:Orbitron,sans-serif;font-size:24px;font-weight:700;
+    box-shadow:inset 0 0 14px rgba(56,189,248,.08);transition:transform .1s,background .12s,border-color .12s}
+  .pinkey small{display:block;font-family:Rajdhani,sans-serif;font-size:10.5px;font-weight:700;
+    letter-spacing:.34em;color:var(--dim);margin-top:1px}
+  .pinkey:hover{border-color:var(--accent)}
+  .pinkey:active{transform:scale(.94);background:var(--accent);color:#082f49}
+  .pinkey:active small{color:#155e75}
+  .pinkey:disabled{opacity:.45;cursor:wait}
+  .pinkey.ghost{background:transparent;border-color:transparent;box-shadow:none;color:var(--muted);font-size:21px}
+  .pinkey.ghost:active{background:rgba(8,47,73,.8);color:#fff}
+  .pinfoot{margin:17px 0 0;color:var(--dim);font-size:14px;font-weight:600;line-height:1.45}
+  .lockbtn{min-height:36px;padding:5px 14px;border-radius:999px;border:1px solid var(--line);
+    background:rgba(8,47,73,.65);color:var(--muted);font-family:Rajdhani,sans-serif;
+    font-size:14px;font-weight:700;letter-spacing:.05em;cursor:pointer}
+  .lockbtn:active{background:var(--accent);color:#082f49}
+  @media(max-height:640px){.pinicon{width:58px;height:58px}.pinicon svg{width:27px;height:27px}
+    .pincard{padding:19px 20px 17px}.pinkey{min-height:53px;font-size:21px}.pindots{margin:15px 0 4px}}
+  @media(prefers-reduced-motion:reduce){.pinlock.shake .pincard{animation:none}}
 </style>
 </head>
 <body data-state="idle">
+<div class="pinlock" id="pinLock" role="dialog" aria-modal="true" aria-labelledby="pinTitle">
+  <div class="pincard">
+    <div class="pinicon" aria-hidden="true">
+      <svg viewBox="0 0 24 24"><path d="M12 2a5 5 0 0 0-5 5v3H6a2 2 0 0 0-2 2v8a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2v-8a2 2 0 0 0-2-2h-1V7a5 5 0 0 0-5-5zm-3 8V7a3 3 0 1 1 6 0v3H9zm3 4a2 2 0 0 1 1 3.73V19a1 1 0 1 1-2 0v-1.27A2 2 0 0 1 12 14z"/></svg>
+    </div>
+    <h1 id="pinTitle">JAR<span>VIS</span> LOCKED</h1>
+    <p class="pinsub">Sir, Jarvis kholne ke liye apna 4-character PIN daalo.</p>
+    <div class="pindots" id="pinDots" aria-hidden="true"><i></i><i></i><i></i><i></i></div>
+    <p class="pinmsg" id="pinMsg" role="status" aria-live="polite">PIN daalo, Sir</p>
+    <div class="pinkeys" id="pinKeys">
+      <button class="pinkey" type="button" data-pin="1">1</button>
+      <button class="pinkey" type="button" data-pin="2">2<small>ABC</small></button>
+      <button class="pinkey" type="button" data-pin="3">3<small>DEF</small></button>
+      <button class="pinkey" type="button" data-pin="4">4<small>GHI</small></button>
+      <button class="pinkey" type="button" data-pin="5">5<small>JKL</small></button>
+      <button class="pinkey" type="button" data-pin="6">6<small>MNO</small></button>
+      <button class="pinkey" type="button" data-pin="7">7<small>PQRS</small></button>
+      <button class="pinkey" type="button" data-pin="8">8<small>TUV</small></button>
+      <button class="pinkey" type="button" data-pin="9">9<small>WXYZ</small></button>
+      <button class="pinkey" type="button" data-pin="*" aria-label="Star">*</button>
+      <button class="pinkey" type="button" data-pin="0">0</button>
+      <button class="pinkey ghost" type="button" data-pin="back" aria-label="Ek character mitao">&#9003;</button>
+    </div>
+    <p class="pinfoot">Sahi PIN par hi Jarvis is browser mein khulega, Sir.</p>
+  </div>
+</div>
+<script>
+/* Session mein pehle se unlock hai to lock screen flash nahi hoga. */
+try{
+  if(sessionStorage.getItem("jarvis-unlocked")==="1"){
+    document.getElementById("pinLock").hidden=true;
+  }else{
+    document.body.classList.add("jarvis-locked");
+  }
+}catch(e){document.body.classList.add("jarvis-locked");}
+</script>
+
 <canvas id="bg" aria-hidden="true"></canvas>
 <div class="grid-bg" aria-hidden="true"></div>
 <div class="wrap">
@@ -1094,6 +1191,7 @@ window.addEventListener("beforeinstallprompt",function(e){e.preventDefault();win
       <span>TIME <b id="clock">--:--</b></span>
       <span id="dateStat">—</span>
       <span id="batteryStat" hidden>BATTERY <b id="battery">—</b></span>
+      <button class="lockbtn" id="jarvisLockBtn" type="button">&#128274; LOCK</button>
     </div>
   </div>
 
@@ -4011,6 +4109,146 @@ if(!navigator.getBattery&&$("dashBattery"))$("dashBattery").textContent="Device 
 
 /* ---------- welcome ---------- */
 addMsg("jarvis","Hi Sir! Anime girl ko bulwana hai to upar wala gulabi 🔊 ANIME GIRL KO BULWAO button dabao, ya seedha uski photo par tap karo — wo turant apni awaaz mein bolegi aur uska munh bhi awaaz ke saath hilega 💗 Kuch bhi bolo ya likho, wo jawab bhi degi. Neeche sab 20 avatars hain, tap karke kabhi bhi badal sakte ho, Sir.");
+})();
+</script>
+
+<script>
+/* ---------- JARVIS PIN LOCK ----------
+   Code mein PIN nahi, sirf uska hash hai. Unlock sirf isi session
+   (tab) ke liye yaad rehta hai — tab band, Jarvis phir locked. */
+(function(){
+  "use strict";
+  var PIN_SHA256="70d0ef812d3302450973a792a6bdfa709392ad1df1cd5c1673c4ec72012287e1";
+  var PIN_FALLBACK=3973507346077097;
+  var PIN_LEN=4;
+  var lock=document.getElementById("pinLock");
+  var dots=document.getElementById("pinDots").children;
+  var msg=document.getElementById("pinMsg");
+  var keys=Array.prototype.slice.call(document.querySelectorAll("#pinKeys .pinkey"));
+  var entered="", busy=false, fails=0, waitUntil=0;
+
+  function isUnlocked(){
+    try{return sessionStorage.getItem("jarvis-unlocked")==="1";}catch(e){return false;}
+  }
+  function render(){
+    for(var i=0;i<dots.length;i++)dots[i].className=i<entered.length?"on":"";
+  }
+  function setMsg(text,kind){
+    msg.textContent=text;
+    msg.className="pinmsg"+(kind?" "+kind:"");
+  }
+  var appParts=Array.prototype.slice.call(
+    document.querySelectorAll(".wrap,.installbar,.sheet,#bg,.grid-bg"));
+  function setInert(on){
+    appParts.forEach(function(el){
+      if("inert" in el)el.inert=on;
+      if(on)el.setAttribute("aria-hidden","true");
+      else el.removeAttribute("aria-hidden");
+    });
+  }
+  function openJarvis(){
+    try{sessionStorage.setItem("jarvis-unlocked","1");}catch(e){}
+    entered="";render();
+    lock.hidden=true;
+    lock.classList.remove("bad","shake");
+    document.body.classList.remove("jarvis-locked");
+    setInert(false);
+    setMsg("PIN daalo, Sir","");
+  }
+  function closeJarvis(){
+    try{sessionStorage.removeItem("jarvis-unlocked");}catch(e){}
+    entered="";render();
+    lock.hidden=false;
+    lock.classList.remove("bad","shake");
+    document.body.classList.add("jarvis-locked");
+    setInert(true);
+    setMsg("PIN daalo, Sir","");
+    window.scrollTo(0,0);
+  }
+  function cyrb53(str){
+    var h1=0xdeadbeef,h2=0x41c6ce57;
+    for(var i=0,ch;i<str.length;i++){
+      ch=str.charCodeAt(i);
+      h1=Math.imul(h1^ch,2654435761);
+      h2=Math.imul(h2^ch,1597334677);
+    }
+    h1=Math.imul(h1^(h1>>>16),2246822507)^Math.imul(h2^(h2>>>13),3266489909);
+    h2=Math.imul(h2^(h2>>>16),2246822507)^Math.imul(h1^(h1>>>13),3266489909);
+    return 4294967296*(2097151&(h2>>>0))+(h1>>>0);
+  }
+  function checkPin(pin){
+    var salted="jarvis-pin-v1:"+pin;
+    if(window.crypto&&crypto.subtle&&window.TextEncoder){
+      return crypto.subtle.digest("SHA-256",new TextEncoder().encode(salted)).then(function(buf){
+        var hex=Array.prototype.map.call(new Uint8Array(buf),function(b){
+          return ("0"+b.toString(16)).slice(-2);
+        }).join("");
+        return hex===PIN_SHA256;
+      }).catch(function(){return cyrb53(salted)===PIN_FALLBACK;});
+    }
+    return Promise.resolve(cyrb53(salted)===PIN_FALLBACK);
+  }
+  function wrongPin(){
+    fails++;
+    lock.classList.add("bad","shake");
+    if(navigator.vibrate)navigator.vibrate([70,40,70]);
+    if(fails>=3){
+      waitUntil=Date.now()+10000;
+      setMsg("Bahut galat koshish, Sir — 10 second ruko.","err");
+    }else{
+      setMsg("Galat PIN, Sir. Dobara try karo.","err");
+    }
+    setTimeout(function(){
+      entered="";render();
+      lock.classList.remove("bad","shake");
+      busy=false;
+    },520);
+  }
+  function press(ch){
+    if(lock.hidden||busy)return;
+    if(Date.now()<waitUntil){
+      setMsg("Thoda ruko, Sir — "+Math.ceil((waitUntil-Date.now())/1000)+" second.","err");
+      return;
+    }
+    if(ch==="back"){
+      entered=entered.slice(0,-1);render();
+      setMsg("PIN daalo, Sir","");
+      return;
+    }
+    if(!/^[0-9*]$/.test(ch)||entered.length>=PIN_LEN)return;
+    entered+=ch;render();
+    if(entered.length<PIN_LEN){setMsg("PIN daalo, Sir","");return;}
+    busy=true;
+    checkPin(entered).then(function(ok){
+      if(ok){
+        fails=0;
+        setMsg("Welcome back, Sir. Jarvis khul raha hai...","ok");
+        setTimeout(function(){busy=false;openJarvis();},260);
+      }else{
+        wrongPin();
+      }
+    });
+  }
+  keys.forEach(function(btn){
+    btn.addEventListener("click",function(){press(btn.getAttribute("data-pin"));});
+  });
+  document.addEventListener("keydown",function(e){
+    if(lock.hidden)return;
+    if(e.key==="Tab"){
+      e.preventDefault();
+      var idx=keys.indexOf(document.activeElement);
+      var next=e.shiftKey?(idx<=0?keys.length-1:idx-1):(idx<0||idx===keys.length-1?0:idx+1);
+      keys[next].focus();
+      return;
+    }
+    if(e.key==="Backspace"){e.preventDefault();press("back");}
+    else if(/^[0-9*]$/.test(e.key))press(e.key);
+  });
+  var relock=document.getElementById("jarvisLockBtn");
+  if(relock)relock.addEventListener("click",closeJarvis);
+  if(isUnlocked()){lock.hidden=true;document.body.classList.remove("jarvis-locked");setInert(false);}
+  else{lock.hidden=false;document.body.classList.add("jarvis-locked");setInert(true);}
+  render();
 })();
 </script>
 </body>
