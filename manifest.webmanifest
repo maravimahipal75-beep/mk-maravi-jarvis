@@ -1,0 +1,35 @@
+{
+  "background_color": "#020617",
+  "description": "MK Maravi \u2014 Jarvis AI: anime girl avatar, voice commands, image aur video studio. Phone par install karke app ki tarah chalao.",
+  "dir": "ltr",
+  "display": "standalone",
+  "icons": [
+    {
+      "purpose": "any",
+      "sizes": "192x192",
+      "src": "icon-192.png",
+      "type": "image/png"
+    },
+    {
+      "purpose": "any",
+      "sizes": "512x512",
+      "src": "icon-512.png",
+      "type": "image/png"
+    },
+    {
+      "purpose": "maskable",
+      "sizes": "512x512",
+      "src": "icon-512.png",
+      "type": "image/png"
+    }
+  ],
+  "id": ".",
+  "lang": "en",
+  "name": "MK Maravi \u2014 Jarvis AI",
+  "orientation": "portrait",
+  "prefer_related_applications": false,
+  "scope": ".",
+  "short_name": "Jarvis",
+  "start_url": ".",
+  "theme_color": "#020617"
+}
